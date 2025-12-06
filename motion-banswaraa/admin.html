@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login - Motion Banswara</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #2c3e50; margin: 0; }
+        .box { background: white; padding: 40px; border-radius: 10px; width: 300px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { color: #333; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #e74c3c; color: white; border: none; font-size: 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #c0392b; }
+        
+        /* New Link Style */
+        .student-link { margin-top: 20px; font-size: 14px; color: #666; }
+        .student-link a { color: #007bff; text-decoration: none; font-weight: bold; }
+        .student-link a:hover { text-decoration: underline; }
+    </style>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+    <div class="box">
+        <h2>Admin Portal</h2>
+        <p style="color:#666; font-size:14px;">Only for Motion Staff</p>
+        
+        <input type="email" id="adm_email" placeholder="Admin Email">
+        <input type="password" id="adm_pass" placeholder="Password">
+        <button onclick="adminLogin()">Login</button>
+        
+        <p id="msg" style="margin-top:15px; color:red; font-weight:bold;"></p>
+
+        <p class="student-link">
+            Are you a Student? 
+            <a href="index.html">Go to Student Login</a>
+        </p>
+    </div>
+
+    <script>
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoo-_xHxvRXQgg-ShmLGEmcYvjrPdaIOQ",
+            authDomain: "motion-banswara-app.firebaseapp.com",
+            projectId: "motion-banswara-app",
+            storageBucket: "motion-banswara-app.firebasestorage.app",
+            messagingSenderId: "52893965020",
+            appId: "1:52893965020:web:04d8049cd7d2fbf292f219"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        function adminLogin() {
+            const e = document.getElementById('adm_email').value;
+            const p = document.getElementById('adm_pass').value;
+            const msg = document.getElementById('msg');
+
+            if(e !== "admin@motion.com") {
+                msg.innerText = "Only admin@motion.com allowed!";
+                return;
+            }
+
+            msg.innerText = "Checking...";
+            msg.style.color = "blue";
+
+            auth.signInWithEmailAndPassword(e, p)
+                .then(() => {
+                    window.location.href = "admin_dashboard.html";
+                })
+                .catch(err => {
+                    msg.style.color = "red";
+                    msg.innerText = "Wrong Password!";
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exam Results</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; display: flex; justify-content: space-between; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .btn { text-decoration: none; padding: 10px 15px; border-radius: 4px; display: inline-block; cursor: pointer; color: white; border: none; font-size: 14px; }
+        .back-btn { background: #555; }
+        .download-btn { background: #28a745; margin-left: 10px; }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="admin_dashboard.html" class="btn back-btn">← Back</a>
+        
+        <h2>
+            Student Results
+            <button onclick="downloadCSV()" class="btn download-btn">Download Excel</button>
+        </h2>
+        
+        <table id="myTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="result-table"></tbody>
+        </table>
+        <p id="loading">Checking Access...</p>
+    </div>
+
+    <script>
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoo-_xHxvRXQgg-ShmLGEmcYvjrPdaIOQ",
+            authDomain: "motion-banswara-app.firebaseapp.com",
+            projectId: "motion-banswara-app",
+            storageBucket: "motion-banswara-app.firebasestorage.app",
+            messagingSenderId: "52893965020",
+            appId: "1:52893965020:web:04d8049cd7d2fbf292f219"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // --- SECURITY CHECK (New) ---
+        auth.onAuthStateChanged(user => {
+            if (user && user.email === "admin@motion.com") {
+                // Agar Admin hai, to Data Load karo
+                document.getElementById('loading').innerText = "Loading data...";
+                loadResults();
+            } else {
+                // Agar Admin nahi hai, to bhaga do
+                alert("Access Denied! Please login as Admin.");
+                window.location.href = "admin.html";
+            }
+        });
+
+        function loadResults() {
+            const table = document.getElementById('result-table');
+            const loading = document.getElementById('loading');
+            
+            db.collection('results').orderBy('date', 'desc').get().then((snapshot) => {
+                loading.style.display = 'none';
+                if(snapshot.empty) { table.innerHTML = "<tr><td colspan='4'>No results found.</td></tr>"; return; }
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const dateObj = data.date ? data.date.toDate().toLocaleString() : '';
+                    const name = data.studentName || "Unknown"; 
+
+                    const row = `
+                        <tr>
+                            <td>${name}</td>
+                            <td>${data.studentEmail}</td>
+                            <td><b>${data.score}</b> / ${data.totalMarks || data.total}</td>
+                            <td>${dateObj}</td>
+                        </tr>
+                    `;
+                    table.innerHTML += row;
+                });
+            }).catch(error => {
+                console.error("Error:", error);
+                loading.innerText = "Error: " + error.message;
+            });
+        }
+
+        // CSV DOWNLOAD FUNCTION
+        function downloadCSV() {
+            let table = document.getElementById("myTable");
+            let rows = table.querySelectorAll("tr");
+            let csvContent = "";
+            rows.forEach(row => {
+                let cols = row.querySelectorAll("td, th");
+                let rowData = [];
+                cols.forEach(col => rowData.push(col.innerText));
+                csvContent += rowData.join(",") + "\n";
+            });
+            let blob = new Blob([csvContent], { type: "text/csv" });
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = "Motion_Results.csv";
+            a.click();
+        }
+    </script>
+</body>
+</html>

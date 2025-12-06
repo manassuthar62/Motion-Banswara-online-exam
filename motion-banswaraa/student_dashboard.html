@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - Motion Banswara</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background-color: #f0f2f5; }
+        
+        :root {
+            --motion-red: #a71d21; /* Dark Red/Maroon for Sidebar */
+            --motion-blue: #113462;
+            --motion-yellow: #ffc107;
+        }
+
+        /* --- GLOBAL LAYOUT --- */
+        .app-wrapper { display: flex; min-height: 100vh; }
+        
+        /* --- SIDEBAR (LEFT) --- */
+        #sidebar {
+            flex: 0 0 250px; background-color: var(--motion-red); color: white; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.2); display: flex; flex-direction: column; position: sticky; top: 0; left: 0; height: 100vh;
+        }
+        .sidebar-header h2 { font-weight: 700; font-size: 24px; color: white; margin-bottom: 20px; }
+        
+        /* Reverted User Info Styling */
+        .user-info { 
+            font-size: 14px; 
+            padding-bottom: 20px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3); 
+            margin-bottom: 20px; 
+        }
+        
+        /* Sidebar Links */
+        .nav-link { text-decoration: none; color: white; padding: 12px 10px; margin-bottom: 5px; display: flex; align-items: center; border-radius: 5px; transition: background 0.3s; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { background-color: rgba(0, 0, 0, 0.2); }
+        .nav-link i { margin-right: 10px; }
+        .logout-btn { background-color: #ff4757; color: white; padding: 10px 15px; border: none; border-radius: 5px; margin-top: 30px; cursor: pointer; }
+
+
+        /* --- MAIN CONTENT (RIGHT) --- */
+        #main-content { flex: 1; padding: 30px 40px; overflow-y: auto; background-color: #f0f2f5; }
+        .section-header { border-bottom: 2px solid var(--motion-red); padding-bottom: 10px; margin-bottom: 20px; }
+        .section-header h3 { font-size: 22px; color: #333; font-weight: 600; }
+        .test-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .test-info h4 { margin: 0; color: #113462; }
+        .start-btn { background: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .highlights-section h3 { color: var(--motion-red); margin-bottom: 30px; font-weight: 700; }
+        .highlights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .highlight-card i { font-size: 30px; color: var(--motion-red); margin-bottom: 10px; }
+
+
+        /* --- EXAM VIEW & RESULT MODAL (PRESERVED) --- */
+        .hidden { display: none !important; }
+
+        /* --- MOBILE MEDIA QUERY --- */
+        @media (max-width: 900px) {
+            .app-wrapper { flex-direction: column; }
+            #sidebar { position: relative; height: auto; flex: none; width: 100%; padding: 15px 5%; box-shadow: none; }
+            .sidebar-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .user-info { margin: 0; border: none; padding-bottom: 10px; } /* Mobile user info cleanup */
+            .logout-btn { width: 100%; margin-top: 10px; }
+            .sidebar-header h2 { display: none; }
+            .highlights-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h2 style="color:#ffc107;">MOTION</h2>
+            </div>
+            
+            <div class="user-info">
+                Welcome, <span id="student-name-sidebar"></span>
+            </div>
+
+            <div class="sidebar-nav">
+                <a href="#dashboard" class="nav-link active"><i class="fas fa-home"></i>Dashboard</a>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div id="main-content">
+
+            <div id="dashboard-view">
+                
+                <div class="section-header">
+                    <h3>Available Tests</h3>
+                </div>
+                
+                <div id="exam-list">Loading exams...</div>
+                
+                <div class="section-header" style="margin-top:40px;">
+                    <h3>Upcoming Tests</h3>
+                </div>
+                <div style="min-height: 50px; border: 1px dashed #ddd; border-radius: 5px; padding: 10px; color: #999;">
+                    No upcoming tests currently scheduled.
+                </div>
+
+
+                <div class="highlights-section">
+                    <h3>MOST Highlights</h3>
+                    <div class="highlights-grid">
+                        
+                        <div class="highlight-card">
+                            <i class="fas fa-award"></i>
+                            <h5>Upto 100% Scholarships</h5>
+                            <p>Students get awarded based on their performance in the scholarship test.</p>
+                        </div>
+
+                        <div class="highlight-card">
+                            <i class="fas fa-chart-bar"></i>
+                            <h5>Overall Analysis</h5>
+                            <p>The analysis is designed to analyze overall performance growth with data analysis charts in SPR.</p>
+                        </div>
+
+                        <div class="highlight-card">
+                            <i class="fas fa-user-check"></i>
+                            <h5>Uplift Talent</h5>
+                            <p>Scholarship test that offers direct entry to various courses for deserving students.</p>
+                        </div>
+                        
+                        <div class="highlight-card">
+                            <i class="fas fa-lightbulb"></i>
+                            <h5>Self-analysis</h5>
+                            <p>Students can analyze their strengths and area of improvement accordingly.</p>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="section-header" style="margin-top:40px;">
+                    <h3>Result History</h3>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <thead><tr><th>Exam Name</th><th>Score</th><th>Date</th></tr></thead>
+                        <tbody id="history-body"><tr><td colspan="3">Loading history...</td></tr></tbody>
+                    </table>
+                </div>
+                
+            </div>
+
+
+            <div id="exam-view" class="hidden">
+                <h2 id="paper-title" style="color:#113462; text-align:center;">Exam</h2>
+                <p style="text-align:center; color:#666; font-size:0.9rem;">(Correct: +1 | Wrong: 0)</p>
+                <div id="timer" style="margin-bottom:20px; font-weight:bold;">⏳ Time Left: <span id="time-val">00:00</span></div>
+                <form id="quiz-form"></form>
+                <button onclick="submitExam()" class="start-btn" style="background:#28a745;">Submit Paper</button>
+            </div>
+
+
+            <div id="result-modal" class="modal-overlay hidden">
+                <div class="result-box">
+                    <h2>Result Declared</h2>
+                    <div class="score-circle">0</div>
+                    <p>Total Marks: 0</p>
+                    <button class="solution-btn">👁 View Solutions</button>
+                    <div id="solution-list" class="hidden" style="margin-top:20px; border:1px solid #ddd; max-height: 200px; overflow-y: scroll;"></div>
+                    <button class="close-btn" onclick="closePopup()">Close & Go Home</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <script>
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoo-_xHxvRXQgg-ShmLGEmcYvjrPdaIOQ",
+            authDomain: "motion-banswara-app.firebaseapp.com",
+            projectId: "motion-banswara-app",
+            storageBucket: "motion-banswara-app.firebasestorage.app",
+            messagingSenderId: "52893965020",
+            appId: "1:52893965020:web:04d8049cd7d2fbf292f219"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentExamId = null;
+        let currentExamTitle = "";
+        let loadedQuestions = [];
+        let timerInterval;
+        let studentName = "";
+
+        // The toggleMenu function was removed as per your request.
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // Fetch user info for display and result saving
+                db.collection('users').doc(user.uid).get().then(doc => {
+                    if(doc.exists && doc.data().name) {
+                        studentName = doc.data().name;
+                        document.getElementById('student-name-sidebar').innerText = studentName;
+                    } else {
+                        studentName = user.email;
+                        document.getElementById('student-name-sidebar').innerText = user.email;
+                    }
+                });
+                loadExams();
+                loadHistory(user.email);
+            } else { 
+                window.location.href = "index.html"; 
+            }
+        });
+
+        function logout() { auth.signOut(); }
+        
+        // --- DATA LOAD FUNCTIONS ---
+        function loadExams() {
+            const list = document.getElementById('exam-list');
+            db.collection('exams').get().then(snap => {
+                if(snap.empty) { list.innerHTML = "<p>No exams available.</p>"; return; }
+                list.innerHTML = "";
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    // Display card matching the MOST design
+                    list.innerHTML += `
+                        <div class="test-card">
+                            <div class="test-info">
+                                <h4>MOST 9TH CLASS</h4>
+                                <div class="test-details">
+                                    40 Questions, 60 Minutes, 180 Marks (Edit this based on real data)
+                                </div>
+                            </div>
+                            <button class="start-btn" onclick="startExam('${doc.id}', '${data.title}', ${data.duration})">
+                                START TEST
+                            </button>
+                        </div>`;
+                });
+            }).catch(err => console.error("Error loading exams:", err));
+        }
+
+        function loadHistory(email) {
+            const tbody = document.getElementById('history-body');
+            db.collection('results').where('studentEmail', '==', email).orderBy('date', 'desc').get()
+            .then(snap => renderHistory(snap, tbody))
+            .catch(() => {
+                 db.collection('results').where('studentEmail', '==', email).get().then(snap => renderHistory(snap, tbody));
+            });
+        }
+
+        function renderHistory(snap, tbody) {
+            if(snap.empty) { tbody.innerHTML = "<tr><td colspan='3'>No exams taken yet.</td></tr>"; return; }
+            tbody.innerHTML = "";
+            snap.forEach(doc => {
+                const data = doc.data();
+                const nameDisplay = data.examTitle || "Exam";
+                const dateObj = data.date ? data.date.toDate().toLocaleDateString() : "Recent";
+                tbody.innerHTML += `<tr><td>${nameDisplay}</td><td><b>${data.score}</b> / ${data.totalMarks}</td><td>${dateObj}</td></tr>`;
+            });
+        }
+        // --- EXAM LOGIC FUNCTIONS ---
+        function startExam(id, title, duration) {
+            const user = auth.currentUser;
+            db.collection('results').where('studentEmail', '==', user.email).where('examId', '==', id).get()
+            .then(snap => {
+                if(!snap.empty) { alert("🚫 You have already attempted this exam!"); return; }
+
+                currentExamId = id;
+                currentExamTitle = title;
+                db.collection('questions').where('examId', '==', id).get().then(qSnap => {
+                    if(qSnap.empty) { alert("Error: No questions found."); return; }
+                    if(!confirm("Ready to start " + title + "? (Questions will be shuffled)")) return;
+
+                    document.getElementById('dashboard-view').classList.add('hidden');
+                    document.getElementById('exam-view').classList.remove('hidden');
+                    document.getElementById('timer').classList.remove('hidden');
+                    document.getElementById('paper-title').innerText = title;
+
+                    // 1. COLLECT & SHUFFLE
+                    loadedQuestions = [];
+                    qSnap.forEach(doc => {
+                        let q = doc.data();
+                        q.id = doc.id;
+                        loadedQuestions.push(q);
+                    });
+                    loadedQuestions.sort(() => Math.random() - 0.5);
+
+                    // 2. RENDER
+                    const form = document.getElementById('quiz-form');
+                    form.innerHTML = "";
+                    loadedQuestions.forEach((q, idx) => {
+                        form.innerHTML += `<div class="question-box"><div style="font-weight:bold; margin-bottom:10px;">Q${idx+1}: ${q.text}</div>
+                            <label class="option-label"><input type="radio" name="${q.id}" value="0"> ${q.options[0]}</label>
+                            <label class="option-label"><input type="radio" name="${q.id}" value="1"> ${q.options[1]}</label>
+                            <label class="option-label"><input type="radio" name="${q.id}" value="2"> ${q.options[2]}</label>
+                            <label class="option-label"><input type="radio" name="${q.id}" value="3"> ${q.options[3]}</label></div>`;
+                    });
+                    startTimer(duration * 60);
+                });
+            });
+        }
+
+        function startTimer(seconds) {
+            const display = document.getElementById('time-val');
+            timerInterval = setInterval(() => {
+                let m = Math.floor(seconds / 60);
+                let s = seconds % 60;
+                display.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                seconds--;
+                if (seconds < 0) { clearInterval(timerInterval); submitExam(); }
+            }, 1000);
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            let score = 0;
+            let solutionHTML = "";
+            
+            loadedQuestions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+                if(selected && parseInt(selected.value) === q.correctIndex) { score++; }
+            });
+
+            const total = loadedQuestions.length;
+            const user = auth.currentUser;
+            
+            db.collection('results').add({
+                studentName: studentName,
+                studentEmail: user.email,
+                examId: currentExamId,
+                examTitle: currentExamTitle,
+                score: score,
+                totalMarks: total,
+                date: new Date()
+            }).then(() => {
+                // Show Popup and transition
+                closePopup(); 
+            });
+        }
+
+        function toggleSolutions() {
+            document.getElementById('solution-list').classList.toggle('hidden');
+        }
+
+        function closePopup() { location.reload(); }
+    </script>
+</body>
+</html>

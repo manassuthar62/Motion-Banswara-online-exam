@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registered Students</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; display: flex; justify-content: space-between; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #28a745; color: white; } 
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .btn { text-decoration: none; padding: 8px 15px; border-radius: 4px; display: inline-block; cursor: pointer; color: white; border: none; font-size: 14px; }
+        .back-btn { background: #555; }
+        .download-btn { background: #007bff; margin-left: 10px; }
+        
+        /* DELETE BUTTON STYLE */
+        .del-btn { background: #dc3545; color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; }
+        .del-btn:hover { background: #c82333; }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="admin_dashboard.html" class="btn back-btn">← Back</a>
+        
+        <h2>
+            Registered Students List
+            <button onclick="downloadCSV()" class="btn download-btn">Download Excel</button>
+        </h2>
+        
+        <table id="stuTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Stream</th> <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Password</th> <th>Date Joined</th>
+                    <th>Action</th> </tr>
+            </thead>
+            <tbody id="student-list"></tbody>
+        </table>
+        <p id="loading">Loading data...</p>
+    </div>
+
+    <script>
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoo-_xHxvRXQgg-ShmLGEmcYvjrPdaIOQ",
+            authDomain: "motion-banswara-app.firebaseapp.com",
+            projectId: "motion-banswara-app",
+            storageBucket: "motion-banswara-app.firebasestorage.app",
+            messagingSenderId: "52893965020",
+            appId: "1:52893965020:web:04d8049cd7d2fbf292f219"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Security Check
+        auth.onAuthStateChanged(user => {
+            if (user && user.email === "admin@motion.com") {
+                loadStudents();
+            } else {
+                alert("Access Denied!");
+                window.location.href = "admin.html";
+            }
+        });
+
+        function loadStudents() {
+            const tbody = document.getElementById('student-list');
+            const loading = document.getElementById('loading');
+
+            db.collection('users').where('role', '==', 'student').get().then(snap => {
+                loading.style.display = 'none';
+                if(snap.empty) { tbody.innerHTML = "<tr><td colspan='8'>No students found.</td></tr>"; return; }
+                
+                tbody.innerHTML = ""; // Clear list before loading
+
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    const dateObj = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString() : "Old Data";
+                    
+                    // Purane users ka password nahi hoga, isliye 'Not Saved' dikhayenge
+                    const passDisplay = data.password ? data.password : "<span style='color:#999'>(Not Saved)</span>";
+                    const streamDisplay = data.stream ? data.stream : "-";
+
+                    const row = `
+                        <tr>
+                            <td><b>${data.name}</b></td>
+                            <td>${data.class || '-'}</td>
+                            <td>${streamDisplay}</td>
+                            <td>${data.mobile || '-'}</td>
+                            <td>${data.email}</td>
+                            <td>${passDisplay}</td>
+                            <td>${dateObj}</td>
+                            <td>
+                                <button class="del-btn" onclick="deleteUser('${doc.id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            });
+        }
+
+        // DELETE FUNCTION
+        function deleteUser(id) {
+            if(confirm("Are you sure you want to delete this student? (Note: This only removes them from the list, not Login access)")) {
+                db.collection('users').doc(id).delete().then(() => {
+                    alert("Student removed from list!");
+                    loadStudents(); // Refresh table
+                }).catch(err => alert("Error: " + err.message));
+            }
+        }
+
+        function downloadCSV() {
+            let table = document.getElementById("stuTable");
+            let rows = table.querySelectorAll("tr");
+            let csvContent = "";
+            rows.forEach(row => {
+                let cols = row.querySelectorAll("td, th");
+                let rowData = [];
+                cols.forEach(col => rowData.push(col.innerText));
+                csvContent += rowData.join(",") + "\n";
+            });
+            let blob = new Blob([csvContent], { type: "text/csv" });
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = "Motion_Students_Full.csv";
+            a.click();
+        }
+    </script>
+</body>
+</html>

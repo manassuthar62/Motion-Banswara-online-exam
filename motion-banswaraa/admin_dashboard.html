@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: sans-serif; padding: 50px; background-color: #f4f4f4; text-align: center; }
+        h1 { color: #2c3e50; }
+        .grid { display: flex; justify-content: center; gap: 20px; margin-top: 50px; flex-wrap: wrap; }
+        
+        .card {
+            background: white; padding: 40px; width: 200px; border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; transition: 0.3s;
+            text-decoration: none; color: black; border: 2px solid transparent;
+        }
+        .card:hover { transform: translateY(-5px); border-color: #007bff; }
+        .icon { font-size: 50px; margin-bottom: 20px; display: block; }
+        h3 { margin: 0; }
+        
+        .logout { position: absolute; top: 20px; right: 20px; background: #dc3545; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <button class="logout" onclick="location.href='index.html'">Logout</button>
+
+    <h1>Motion Admin Dashboard</h1>
+    <p>Welcome back, Sir.</p>
+
+    <div class="grid">
+        <a href="admin_create.html" class="card">
+            <span class="icon">👤</span>
+            <h3>Add New Student</h3>
+            <p>Create ID & Password</p>
+        </a>
+
+        <a href="admin_panel.html" class="card">
+            <span class="icon">📝</span>
+            <h3>Create Exam</h3>
+            <p>Set Paper & Questions</p>
+        </a>
+
+        <a href="admin_results.html" class="card">
+            <span class="icon">📊</span>
+            <h3>View Results</h3>
+            <p>Check Student Marks</p>
+        </a>
+
+        <a href="admin_students.html" class="card">
+            <span class="icon">👨‍🎓</span>
+            <h3>Student Data</h3>
+            <p>View Registration List</p>
+        </a>
+    </div>
+
+</body>
+</html>

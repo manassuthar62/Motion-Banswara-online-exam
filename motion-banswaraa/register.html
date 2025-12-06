@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Toppers Academy Motion Open Scholarship Test (MOST)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link rel="icon" type="image/png" href="motion logo.png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* GLOBAL */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background-color: #fff; overflow-x: hidden; scroll-behavior: smooth; }
+        img { max-width: 100%; height: auto; display: block; }
+
+        :root {
+            --motion-red: #be1e2d;
+            --motion-blue: #113462;
+            --motion-yellow: #ffcc00;
+            --footer-bg: #fffbf5;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 5%;
+            background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            position: relative; z-index: 100;
+            gap: 12px;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+        .logo img { height: 64px; width: auto; }
+        .logo .center-text { font-weight:700; color: var(--motion-red); font-size: 18px; text-decoration: none; }
+        .nav-links { display: flex; align-items: center; gap: 14px; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; font-size: 14px; white-space: nowrap; padding: 6px 8px; }
+        .login-btn-top { background: var(--motion-blue); color: white !important; padding: 8px 18px; border-radius: 6px; }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            background: linear-gradient(rgba(17, 52, 98, 0.94), rgba(17, 52, 98, 0.94)), url('https://motion.ac.in/content/themes/motion/assets/images/classroom-bg.jpg');
+            background-size: cover; padding: 40px 5%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; color: white; gap: 20px;
+        }
+        .hero-text { flex: 1 1 320px; min-width: 240px; padding-right: 20px; }
+        .hero-text h3 { font-size: 18px; font-weight: 400; margin-bottom: 6px; }
+        .hero-text h1 { font-size: clamp(22px, 6vw, 42px); font-weight: 700; color: var(--motion-yellow); margin: 0 0 18px 0; line-height: 1.15; }
+        .hero-text .highlight-red { background: var(--motion-red); color: white; padding: 6px 16px; font-size: 18px; font-weight: 700; display: inline-block; transform: skew(-8deg); }
+        .hero-text .highlight-red span { display: block; transform: skew(8deg); }
+        .courses-box { border: 2px solid rgba(255,255,255,0.9); padding: 16px; border-radius: 10px; margin-top: 22px; position: relative; display: inline-block; }
+        .courses-box h4 { background: var(--motion-yellow); color: #000; position: absolute; top: -14px; left: 18px; padding: 6px 12px; border-radius: 18px; margin: 0; font-size: 13px; font-weight: 700; }
+        .courses-box p { font-size: 16px; font-weight: 600; margin: 10px 0 0 0; color: #fff; }
+
+        /* FORM */
+        .form-container { flex: 0 0 420px; max-width: 420px; width: 100%; background: white; padding: 22px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); margin-top: 10px; }
+        .form-container h2 { text-align: center; color: #333; margin-top: 0; font-size: 22px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { font-size: 13px; color: #666; font-weight: 600; display: block; margin-bottom: 6px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .submit-btn { width: 100%; background: var(--motion-red); color: white; padding: 12px; font-size: 16px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; transition: 0.25s; margin-top: 8px; }
+        .submit-btn:hover { background: #900000; }
+        .fee-text { text-align: center; font-size: 14px; color: #555; margin-top: 10px; }
+        .fee-text span { color: green; font-weight: bold; font-size: 16px; }
+        .cut-text { text-decoration: line-through; color: #999; }
+
+        /* --- INFO SECTION --- */
+        .info-section { padding: 48px 5%; text-align: center; background: #f9f9f9; }
+        .info-heading { color: var(--motion-red); font-size: 32px; font-weight: 700; margin-bottom: 40px; }
+        .info-heading span { color: black; }
+        .cards-grid { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+        .info-card { border: 1px solid #113462; border-radius: 15px; padding: 22px; width: 300px; transition: 0.3s; background:white; }
+        .info-card:hover { transform: translateY(-6px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .icon-circle { width: 60px; height: 60px; background: #113462; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 20px auto; }
+        .info-card h4 { color: #113462; font-size: 20px; margin-bottom: 10px; }
+        .info-card p { font-size: 14px; color: #555; line-height: 1.6; }
+
+        /* --- WHY CHOOSE --- */
+        .why-section { padding: 60px 5%; background: #fff; text-align: center; }
+        .why-heading { color: var(--motion-red); font-size: 32px; font-weight: 700; margin-bottom: 40px; }
+        .why-heading span { color: black; }
+        .why-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+        .why-card { width: 320px; border: 1px solid #eee; border-radius: 15px; padding: 25px; text-align: left; background: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .why-card::before { content: ''; position: absolute; right: -30px; top: -30px; width: 100px; height: 100px; background: #ffe5e5; border-radius: 50%; z-index: 0; }
+        .card-img { width: 100%; height: 120px; object-fit: contain; margin-bottom: 20px; z-index: 1; position: relative; }
+        .why-card h4 { color: #be1e2d; font-size: 18px; margin: 0 0 10px 0; font-weight: 600; z-index: 1; }
+        .why-card p { font-size: 13px; color: #555; line-height: 1.6; z-index: 1; }
+
+        /* --- IMPORTANT INFO --- */
+        .important-section { padding: 50px 5%; background: #fff; max-width: 1000px; margin: 0 auto; }
+        .important-heading { text-align: center; color: var(--motion-red); font-size: 32px; font-weight: 700; margin-bottom: 30px; }
+        .important-heading span { color: black; }
+        .accordion { background-color: #fff; color: #113462; cursor: pointer; padding: 18px; width: 100%; border: 1px solid #ccc; border-radius: 10px; text-align: left; outline: none; font-size: 16px; font-weight: 600; transition: 0.4s; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .active, .accordion:hover { background-color: #f9f9f9; border-color: var(--motion-blue); }
+        .accordion i { transition: transform 0.3s ease; }
+        .accordion.active i { transform: rotate(180deg); }
+        .panel { padding: 0 18px; background-color: white; max-height: 0; overflow: hidden; transition: max-height 0.2s ease-out; border-left: 1px solid #ccc; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; border-radius: 0 0 10px 10px; margin-top: -15px; margin-bottom: 15px; opacity: 0; }
+        .panel.show { opacity: 1; padding: 15px 18px; }
+        .panel p { font-size: 14px; color: #555; line-height: 1.6; margin: 0; }
+        .important-note-box { border: 1px solid #ccc; padding: 25px; border-radius: 10px; margin-top: 30px; background: #fff; }
+        .important-note-box h4 { color: var(--motion-red); margin-top: 0; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+        .important-note-box p { font-size: 14px; color: #555; line-height: 1.6; margin: 0; }
+
+        /* --- TESTIMONIALS --- */
+        .testimonial-section { padding: 60px 5%; background: #fff; text-align: center; }
+        .testi-heading { color: var(--motion-red); font-size: 32px; font-weight: 700; margin-bottom: 40px; }
+        .testi-heading span { color: black; }
+        .main-testi-card { border: 1px solid #e0e0e0; border-radius: 20px; max-width: 900px; margin: 0 auto 40px auto; display: flex; align-items: center; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); min-height: 350px; }
+        .testi-img-box { background-color: #fbebc8; padding: 30px; flex: 0 0 35%; display: flex; justify-content: center; align-items: center; height: 350px; }
+        .testi-img-box img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid white; }
+        .testi-content { padding: 40px; text-align: center; flex: 1; }
+        .quote-icon { font-size: 50px; color: var(--motion-blue); margin-bottom: 20px; display: block; }
+        .testi-text { font-size: 16px; color: #555; line-height: 1.6; margin-bottom: 25px; font-style: italic; }
+        .student-name { color: black; font-weight: 700; font-size: 22px; margin: 0; }
+        .student-rank { color: #666; font-size: 14px; }
+        .thumb-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 30px; }
+        .thumb-card { width: 250px; border: 1px solid #eee; border-radius: 10px; padding: 15px; background: white; cursor: pointer; transition: 0.3s; position: relative; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .thumb-card:hover, .thumb-card.active { transform: translateY(-5px); border-color: var(--motion-red); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .thumb-text { font-size: 12px; color: #555; margin-bottom: 10px; text-align: left; height: 60px; overflow: hidden; }
+        .thumb-profile { display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+        .thumb-profile img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; border: 2px solid #eee; }
+        .thumb-info h5 { margin: 0; font-size: 14px; font-weight: 700; color: #333; text-align: left; }
+        .thumb-info span { font-size: 11px; color: #666; display: block; text-align: left; }
+
+        /* --- FAQ SECTION --- */
+        .faq-section { padding: 60px 5%; background: #f9f9f9; max-width: 1000px; margin: 0 auto; border-top: 1px solid #eee; }
+        .faq-heading { text-align: center; color: var(--motion-red); font-size: 32px; font-weight: 700; margin-bottom: 40px; }
+        .faq-heading span { color: black; }
+
+        /* --- FOOTER --- */
+        footer { background-color: var(--footer-bg); padding: 60px 5% 20px 5%; border-top: 1px solid #eee; position: relative; z-index: 1; }
+        .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 30px; margin-bottom: 40px; }
+        .footer-col { flex: 1; min-width: 200px; }
+        .footer-col h4 { font-size: 18px; font-weight: 700; color: #000; margin-bottom: 20px; }
+        .footer-col ul { list-style: none; padding: 0; margin: 0; }
+        .footer-col ul li { margin-bottom: 10px; }
+        .footer-col ul li a { text-decoration: none; color: #333; font-size: 14px; transition: 0.3s; }
+        .footer-col ul li a:hover { color: var(--motion-red); }
+        .footer-col ul li span { color: #999; font-size: 12px; margin-right: 5px; }
+        .footer-address p { font-size: 14px; color: #444; margin-bottom: 15px; display: flex; align-items: flex-start; gap: 10px; }
+        .footer-address i { color: #555; margin-top: 3px; }
+        .social-icons { margin-top: 20px; }
+        .social-icons a { display: inline-block; width: 35px; height: 35px; background: black; color: white; border-radius: 50%; text-align: center; line-height: 35px; margin-right: 10px; font-size: 16px; transition: 0.3s; }
+        .social-icons a:hover { background: var(--motion-red); }
+        .footer-bottom { border-top: 1px solid #ddd; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; font-size: 13px; color: #555; }
+        .footer-links a { text-decoration: none; color: #555; margin-left: 15px; }
+        .footer-links a:hover { color: var(--motion-red); }
+
+        /* --- FLOATING ICONS --- */
+        .floating-icons {
+            position: fixed;
+            bottom: 18px;
+            right: 16px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .floating-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+        .floating-btn:hover { transform: translateY(-5px); }
+        .btn-whatsapp { background-color: #25d366; font-size: 22px; }
+        .btn-top { background-color: var(--motion-red); font-size: 18px; }
+
+        /* ================= MOBILE RESPONSIVE CSS ================= */
+        @media (max-width: 900px) {
+            .hero-section { padding: 28px 5%; }
+            .nav-links { justify-content: center; }
+            .hero-text { padding-right: 0; }
+            .form-container { flex-basis: 100%; max-width: 640px; margin: 0 auto; }
+            .main-testi-card { flex-direction: column; min-height: auto; }
+            .testi-img-box { width: 100%; height: auto; padding: 20px; }
+        }
+        @media (max-width: 600px) {
+            .navbar { padding: 12px 4%; gap: 8px; }
+            .logo img { height: 56px; }
+            .logo .center-text { font-size: 16px; }
+            .nav-links { gap: 8px; font-size: 13px; }
+            .hero-section { padding: 20px 4%; }
+            .hero-text h1 { font-size: clamp(20px, 8vw, 28px); }
+            .courses-box h4 { left: 12px; top: -12px; font-size: 12px; }
+            .form-container { padding: 16px; border-radius: 10px; }
+            .floating-icons { right: 12px; bottom: 12px; }
+            .floating-btn { width: 44px; height: 44px; }
+            .thumb-grid { padding-bottom: 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+            .thumb-card { flex: 0 0 220px; min-width: 220px; }
+            .footer-col { flex: 100%; text-align: center; }
+            .footer-address p { justify-content: center; }
+            .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+        }
+
+        /* small bugfix: prevent long numbers or words from causing overflow */
+        input, select, textarea, a { word-break: break-word; }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body id="top">
+
+    <div class="navbar">
+        <a href="#" class="logo">
+            <img src="https://cdn.motion.ac.in/ssp/img/images/motion-logo.webp" alt="Motion Banswara Logo">
+            <span class="center-text"></span>
+        </a>
+        <div class="nav-links">
+            <a href="#">Scholarship</a>
+            <a href="#">Results</a>
+            <a href="index.html" class="login-btn-top">Student Login</a>
+        </div>
+    </div>
+
+    <div class="hero-section">
+        <div class="hero-text">
+            <h3>Appear in Instant Online</h3>
+            <h1>Toppers Academy Motion Open Scholarship Test (MOST)</h1>
+            <div class="highlight-red"><span>Avail upto 100% SCHOLARSHIP</span></div>
+            <div class="courses-box">
+                <h4>On JEE/NEET, Foundation & Olympiad Courses</h4>
+                <p>For Class 6th to 10th, 11th, 12th & 12th Pass Students</p>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <h2>MOST Registration</h2>
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="reg-name" placeholder="Enter Student's Name">
+            </div>
+            <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="reg-mobile" placeholder="Enter Your Mobile Number">
+            </div>
+            <div class="input-group">
+                <label>Email Id</label>
+                <input type="email" id="reg-email" placeholder="Enter Your Email Id">
+            </div>
+            <div class="input-group">
+                <label>Password (For Login)</label>
+                <input type="password" id="reg-pass" placeholder="Create a Password">
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div class="input-group" style="flex:1; min-width:140px;">
+                    <label>Moving To Class</label>
+                    <select id="reg-class">
+                        <option>Select Class</option>
+                        <option value="6th">6th</option>
+                        <option value="7th">7th</option>
+                        <option value="8th">8th</option>
+                        <option value="9th">9th</option>
+                        <option value="10th">10th</option>
+                        <option value="11th">11th</option>
+                        <option value="12th">12th</option>
+                        <option value="12th Pass">12th Pass</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex:1; min-width:140px;">
+                    <label>Stream</label>
+                    <select id="reg-stream">
+                        <option>Select Stream</option>
+                        <option value="PCB">PCB (Medical)</option>
+                        <option value="PCM">PCM (Engineering)</option>
+                        <option value="Foundation">Foundation</option>
+                    </select>
+                </div>
+            </div>
+            <div class="fee-text">
+                Registration Fee = <span class="cut-text">Rs.100</span> <span>FREE!</span>
+                <br><small style="color:#d9534f;">Only for LIMITED students!</small>
+            </div>
+            <button class="submit-btn" onclick="registerStudent()">Submit</button>
+            <p id="msg" style="text-align:center; font-size:14px; margin-top:5px;"></p>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h2 class="info-heading">Motion Open Scholarship <span>Test (MOST)</span></h2>
+        <div class="cards-grid">
+            <div class="info-card">
+                <div class="icon-circle"><i class="fas fa-desktop"></i></div>
+                <h4>Scholarship Test Details</h4>
+                <p>Time : <b>9 AM to 9 PM Daily</b><br>Duration : <b>1 Hr</b><br>Mode : <b>Online (from Home)</b></p>
+            </div>
+            <div class="info-card">
+                <div class="icon-circle"><i class="fas fa-graduation-cap"></i></div>
+                <h4>Avail Scholarship On</h4>
+                <p>JEE & NEET & Foundation Classroom Courses<br>Win cash prizes & rewards.</p>
+            </div>
+            <div class="info-card">
+                <div class="icon-circle"><i class="fas fa-user-graduate"></i></div>
+                <h4>Who can appear?</h4>
+                <p>Class 6th to 10th, 11th, 12th & 12th Pass out Students<br><b>Registration Fee = FREE</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="why-section">
+        <h2 class="why-heading">Why Should You Choose <span>MOST?</span></h2>
+        <div class="why-grid">
+            <div class="why-card">
+                <img src="https://cdn.motion.ac.in/ssp/img/most-latest/choose-1.webp" class="card-img" alt="Win">
+                <h4>Win Scholarships & Boost Preparation</h4>
+                <p>The Motion Open Scholarship Test (MOST) is your chance to earn scholarships, boost your preparation, and experience real exam-level competition.</p>
+            </div>
+            <div class="why-card">
+                <img src="https://cdn.motion.ac.in/ssp/img/most-latest/choose-2.webp" class="card-img" alt="Finance">
+                <h4>Financial Help for JEE/NEET/Foundation</h4>
+                <p>Through MOST, students aspiring for JEE, NEET, and Foundation courses can receive financial support and join Motion Education’s Classroom programs at reduced fees.</p>
+            </div>
+            <div class="why-card">
+                <img src="https://cdn.motion.ac.in/ssp/img/most-latest/choose-3.webp" class="card-img" alt="Compete">
+                <h4>Test, Analyze & Compete Nationwide</h4>
+                <p>By participating in MOST, students can analyze their performance, understand exam patterns, and experience national-level competition.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="important-section">
+        <h2 class="important-heading">Important Information About <span>MOST!</span></h2>
+
+        <button class="accordion">Foundation (Class 6th to 10th) <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>Moving to classes 6th–10th? Give MOST and win up to 100% scholarship for Motion’s Foundation classroom programs. Study smarter with India’s top faculty!</p>
+        </div>
+
+        <button class="accordion">Pre-Engineering & Pre-Medical (Class 11th to 12th & 12th Pass) <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>Moving to classes 11th & 12th? Give MOST and win up to 100% scholarship for Motion’s JEE & NEET classroom programs. Study smarter with India’s top faculty!</p>
+        </div>
+
+        <button class="accordion">Syllabus <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>The questions will be based on the NCERT syllabus of the student's previous class. It's designed to assess conceptual understanding, logical reasoning, and subject knowledge.</p>
+        </div>
+
+        <div class="important-note-box">
+            <h4>Important Note</h4>
+            <p>Students who receive more than 50% scholarship will be eligible to appear for the second-round interview. In this round, senior faculty members will interview the students, and their final scholarship, up to 100% will be determined. Students who receive up to 50% scholarship will be eligible for a direct discount on the fee.</p>
+        </div>
+    </div>
+
+    <div class="testimonial-section">
+        <h2 class="testi-heading">Our Student Stories That <span>Inspire You!</span></h2>
+
+        <div class="main-testi-card" id="main-testi">
+            <div class="testi-img-box">
+                <img id="main-img" src="" alt="">
+            </div>
+            <div class="testi-content">
+                <i class="fas fa-quote-left quote-icon"></i>
+                <p class="testi-text" id="main-quote"></p>
+                <h5 class="student-name" id="main-name"></h5>
+                <span class="student-rank" id="main-rank"></span>
+            </div>
+        </div>
+
+        <div class="thumb-grid" id="thumb-grid"></div>
+    </div>
+
+    <div class="faq-section">
+        <h2 class="faq-heading">Frequently Asked Questions <span>(FAQs)</span></h2>
+
+        <button class="accordion">What is MOST? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>MOST is a scholarship test that gives students a chance to earn a scholarship based on their test performance. With this scholarship, students can prepare for JEE or NEET at Motion Education with a reduced fee.</p>
+        </div>
+
+        <button class="accordion">Who is eligible to appear for MOST 2026? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>Students currently studying in Classes 5th, 6th, 7th, 8th, 9th, 10th, 11th and 12th are eligible to appear for MOST 2026.</p>
+        </div>
+
+        <button class="accordion">What is the syllabus for the MOST Test? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>The questions will be based on the NCERT syllabus of the student's previous class. It's designed to assess conceptual understanding, logical reasoning, and subject knowledge.</p>
+        </div>
+
+        <button class="accordion">Is the MOST test available in both Hindi and English medium? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>For students moving to Classes 6th to 10th, the test is available in English medium only. For 11th, 12th & 12th Pass students, the test is available in both English and Hindi mediums.</p>
+        </div>
+
+        <button class="accordion">How will students receive important information and updates related to MOST? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>All official communications – including updates, reminders, and exam details – will be shared through Email, SMS. Students must ensure that their mobile number and email ID are active and accurate while registering.</p>
+        </div>
+
+        <button class="accordion">What courses can a student get scholarships for through MOST? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>Based on your MOST performance, you can earn up to 100% scholarship for IIT-JEE, NEET, and Foundation Courses offered by Motion coaching classes.</p>
+        </div>
+
+        <button class="accordion">Can I appear for MOST using a mobile phone or tablet? <i class="fas fa-angle-down"></i></button>
+        <div class="panel">
+            <p>Yes, you can take the MOST Test on any internet-enabled device including your mobile phone, tablet, or computer.</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About Us</h4>
+                <ul>
+                    <li><a href="#">» Why Motion</a></li>
+                    <li><a href="#">» About NV Sir</a></li>
+                    <li><a href="#">» Academics Team</a></li>
+                    <li><a href="#">» JEE/NEET E-Brochure</a></li>
+                    <li><a href="#">» Foundation E-Brochure</a></li>
+                    <li><a href="#">» Residential Campus</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>About Exam</h4>
+                <ul>
+                    <li><a href="#">» JEE Main</a></li>
+                    <li><a href="#">» JEE Advanced</a></li>
+                    <li><a href="#">» NEET</a></li>
+                    <li><a href="#">» Answer Key & Solutions</a></li>
+                    <li><a href="#">» Registration Form</a></li>
+                    <li><a href="#">» Admission Open</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li><a href="#">» Contact Us</a></li>
+                    <li><a href="#">» Enquiry</a></li>
+                    <li><a href="#">» Be A Partner</a></li>
+                    <li><a href="#">» Associate Consultant</a></li>
+                    <li><a href="#">» Feedback & Grievance</a></li>
+                    <li><a href="#">» Careers</a></li>
+                </ul>
+            </div>
+            <div class="footer-col footer-address">
+                <h4>Corporate Office</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Deep Mall, Ratlam - Banswara Rd, near deep hotel, Sindhi Colony, Banswara, Rajasthan 327001</p>
+                <p><i class="fas fa-phone-alt"></i> +91 72300 08751</p>
+                <p><i class="fas fa-envelope"></i> studycenter_banswara@motion.ac.in</p>
+
+                <h4>FOLLOW US ON</h4>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 All right reserved by Motion Education</p>
+            <div class="footer-links">
+                <a href="#">CSR Policy</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Refund Rules</a>
+                <a href="#">Terms & Conditions</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="floating-icons">
+        <a href="#top" class="floating-btn btn-top">
+            <i class="fas fa-arrow-up"></i>
+        </a>
+        <a href="https://wa.me/917230008751" target="_blank" class="floating-btn btn-whatsapp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <script>
+        // --- TESTIMONIAL DATA ---
+        const students = [
+            {
+                name: "Maulik Jain",
+                rank: "JEE 2025 (AIR 52)",
+                img: "https://cdn.motion.ac.in/ssp/img/testimonial/MAULIK-JAIN-(JEENo3).webp",
+                quote: "Motion's systematic schedule, doubt-clearing sessions, and rigorous practice sessions prepared me for JEE's toughest challenges. Now, I'm at IIT MUMBAI."
+            },
+            {
+                name: "Arush Anand",
+                rank: "JEE 2025 (AIR 64)",
+                img: "https://cdn.motion.ac.in/ssp/img/testimonial/ARUSH-ANAND-(JEENo4).webp",
+                quote: "At Motion, inspiration was everywhere—posters of toppers, success stories, and even our own seniors guiding us. That culture kept me motivated. Now, I'm living my own IIT dream."
+            },
+            {
+                name: "Keshav Mittal",
+                rank: "NEET 2025 (AIR 7)",
+                img: "https://cdn.motion.ac.in/ssp/img/testimonial/Keshav-Mittal-(AIR7)-NEET.webp",
+                quote: "The weekly tests at Motion were tough, but they prepared me for the real exam. Facing the actual NEET paper felt like just another Motion test. Today, I'm proudly studying at AIIMS, NEW DELHI."
+            },
+            {
+                name: "Darshan Mule",
+                rank: "NEET 2025 (AIR 19)",
+                img: "https://cdn.motion.ac.in/ssp/img/testimonial/Darshan-Mule-(AIR19)-NEET.webp",
+                quote: "At Motion, it wasn't just about books and classes. Teachers genuinely cared about how we were coping mentally. That support helped me clear NEET and reach AIIMS, NEW DELHI."
+            }
+        ];
+
+        function loadTestimonials() {
+            const grid = document.getElementById('thumb-grid');
+            students.forEach((s, index) => {
+                const div = document.createElement('div');
+                div.className = 'thumb-card';
+                div.innerHTML = `
+                    <div class="thumb-text">"${s.quote.substring(0, 60)}..."</div>
+                    <div class="thumb-profile">
+                        <img src="${s.img}" alt="${s.name}">
+                        <div class="thumb-info">
+                            <h5>${s.name}</h5>
+                            <span>${s.rank}</span>
+                        </div>
+                    </div>
+                `;
+                div.onclick = () => updateMainTestimonial(index);
+                grid.appendChild(div);
+            });
+            updateMainTestimonial(0);
+        }
+
+        function updateMainTestimonial(index) {
+            const s = students[index];
+            document.getElementById('main-img').src = s.img;
+            document.getElementById('main-quote').innerText = s.quote;
+            document.getElementById('main-name').innerText = s.name;
+            document.getElementById('main-rank').innerText = s.rank;
+            const cards = document.querySelectorAll('.thumb-card');
+            cards.forEach(c => c.classList.remove('active'));
+            if(cards[index]) cards[index].classList.add('active');
+        }
+        loadTestimonials();
+
+        // --- ACCORDION LOGIC ---
+        var acc = document.getElementsByClassName("accordion");
+        var i;
+        for (i = 0; i < acc.length; i++) {
+            acc[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var panel = this.nextElementSibling;
+                if (panel.style.maxHeight) {
+                    panel.style.maxHeight = null;
+                    panel.classList.remove("show");
+                } else {
+                    panel.style.maxHeight = panel.scrollHeight + "px";
+                    panel.classList.add("show");
+                }
+            });
+        }
+
+        // --- FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoo-_xHxvRXQgg-ShmLGEmcYvjrPdaIOQ",
+            authDomain: "motion-banswara-app.firebaseapp.com",
+            projectId: "motion-banswara-app",
+            storageBucket: "motion-banswara-app.firebasestorage.app",
+            messagingSenderId: "52893965020",
+            appId: "1:52893965020:web:04d8049cd7d2fbf292f219"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        function registerStudent() {
+            const name = document.getElementById('reg-name').value.trim();
+            const mobile = document.getElementById('reg-mobile').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const sClass = document.getElementById('reg-class').value;
+            const stream = document.getElementById('reg-stream').value;
+            const msg = document.getElementById('msg');
+
+            if(!name || !mobile || !email || !pass || sClass === "Select Class") {
+                alert("Please fill all details correctly.");
+                return;
+            }
+
+            msg.style.color = "blue";
+            msg.innerText = "Submitting...";
+
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then((cred) => {
+                    db.collection('users').doc(cred.user.uid).set({
+                        name: name,
+                        email: email,
+                        mobile: mobile,
+                        class: sClass,
+                        stream: stream,
+                        role: 'student',
+                        createdAt: new Date()
+                    }).then(() => {
+                        msg.style.color = "green";
+                        msg.innerText = "Registration Successful!";
+                        alert("Registration Complete! Login to give the test.");
+                        window.location.href = "index.html";
+                    }).catch((err) => {
+                        msg.style.color = "red";
+                        msg.innerText = err.message;
+                    });
+                })
+                .catch((err) => {
+                    msg.style.color = "red";
+                    msg.innerText = err.message;
+                });
+        }
+    </script>
+</body>
+</html>
